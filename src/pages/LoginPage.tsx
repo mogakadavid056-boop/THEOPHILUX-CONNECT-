@@ -102,7 +102,7 @@ export function LoginPage() {
     setResetSending(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-        redirectTo: `${window.location.origin}/login`,
+        redirectTo: `${window.location.origin}/`,
       });
       if (error) {
         setFormError(getFriendlyAuthError(error));

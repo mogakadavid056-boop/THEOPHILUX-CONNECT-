@@ -1,5 +1,15 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+export const RECOVERY_FLAG_KEY = 'tc:password-recovery';
+
+if (window.location.hash.includes('type=recovery')) {
+  try {
+    sessionStorage.setItem(RECOVERY_FLAG_KEY, 'pending');
+  } catch {
+    // Storage may be disabled; Supabase auth still initializes normally.
+  }
+}
+
 // Paste your Supabase Project URL and anon public key below (or set VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY).
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || 'PASTE_URL_HERE';
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'PASTE_ANON_KEY_HERE';

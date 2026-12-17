@@ -1,7 +1,14 @@
 import { Ban, Loader2, Mail } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
-import { HashRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
+import {
+  HashRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from 'react-router-dom';
 import { ApprovalCelebration } from './components/ApprovalCelebration';
 import { CreatePost } from './components/CreatePost';
 import { DailyRewardHost } from './components/DailyRewardModal';
@@ -23,6 +30,7 @@ import { usePresenceHeartbeat } from './hooks/usePresence';
 import { ThemeProvider } from './hooks/useTheme';
 import { ToastProvider, useToast } from './hooks/useToast';
 import { SUPPORT_EMAIL } from './lib/config';
+import { RECOVERY_FLAG_KEY } from './lib/supabase';
 import { Challenges } from './pages/Challenges';
 import { ChatRoom } from './pages/ChatRoom';
 import { Chats } from './pages/Chats';
@@ -39,6 +47,7 @@ import { People } from './pages/People';
 import { PostDetail } from './pages/PostDetail';
 import { Profile } from './pages/Profile';
 import { Reels } from './pages/Reels';
+import { ResetPassword } from './pages/ResetPassword';
 import { Settings } from './pages/Settings';
 import { Shop } from './pages/Shop';
 import { SignUpPage } from './pages/SignUpPage';
@@ -182,8 +191,9 @@ function BadgeSync() {
 }
 
 function AppRoutes() {
-  const { user, bannedSuspended, clearBannedSuspended } = useAuth();
+  const { user, loading: authLoading, bannedSuspended, clearBannedSuspended } = useAuth();
   const { showToast } = useToast();
+  const location = useLocation();
   usePresenceHeartbeat(Boolean(user));
   const [celebrationQueue, setCelebrationQueue] = useState<CelebrationPayload[]>([]);
 
@@ -215,6 +225,17 @@ function AppRoutes() {
 
   if (bannedSuspended) {
     return <BannedAccountScreen onBack={clearBannedSuspended} />;
+  }
+
+  let recoveryFlag: string | null = null;
+  try {
+    recoveryFlag = sessionStorage.getItem(RECOVERY_FLAG_KEY);
+  } catch {
+    recoveryFlag = null;
+  }
+  if (recoveryFlag && authLoading) return <FullScreenLoader />;
+  if (recoveryFlag && location.pathname !== '/reset-password') {
+    return <Navigate to="/reset-password" replace />;
   }
 
   const activeCelebration = celebrationQueue[0] ?? null;
@@ -255,6 +276,7 @@ function AppRoutes() {
             }
           />
           <Route path="/signup" element={<SignUpPage />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/guidelines" element={<GuidelinesPage />} />
